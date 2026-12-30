@@ -1,14 +1,27 @@
 package ds;
 
+import java.util.Objects;
+
 public class MyLinkedList {
     private Node head;
+    private int size = 0;
 
     /**
      * 在链表尾部添加一个节点
      * @param value 节点存储的值
      */
     public void add(Object value) {
-        // TODO: 待实现
+        Node node = new Node(value);
+        size++;
+        if (head == null) {
+            head = node;
+            return;
+        }
+        Node cur = head;
+        while (cur.next != null) {
+            cur = cur.next;
+        }
+        cur.next = node;
     }
 
     /**
@@ -17,7 +30,22 @@ public class MyLinkedList {
      * @return 是否删除成功
      */
     public boolean remove(Object value) {
-        // TODO: 待实现
+        Node prev = null;
+        Node cur = head;
+        while (cur != null) {
+            if (Objects.equals(cur.value, value)) {
+                if (prev == null) {
+                    // 删除的是头节点，没有前驱，直接移动head
+                    head = cur.next;
+                } else {
+                    prev.next = cur.next;
+                }
+                size--;
+                return true;
+            }
+            prev = cur;
+            cur = cur.next;
+        }
         return false;
     }
 
@@ -26,8 +54,15 @@ public class MyLinkedList {
      * @return 头节点Node
      */
     public Node getHead() { 
-        // TODO: 待实现
-        return null;
+        return head;
+    }
+
+    /**
+     * 获取链表节点个数（用于统计剩余豆子数）
+     * @return 节点个数
+     */
+    public int size() {
+        return size;
     }
 
     public static class Node {
@@ -35,4 +70,4 @@ public class MyLinkedList {
         public Node next;
         public Node(Object value) { this.value = value; }
     }
-} 
+}
