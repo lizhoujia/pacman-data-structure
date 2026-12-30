@@ -72,6 +72,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     public GamePanel() {
         setFocusable(true);
+        enableInputMethods(false);      // 不经过输入法，开着中文输入时 Z、P、M 也能用
         setBackground(Theme.BACKGROUND);
         setPreferredSize(new Dimension(VIEW_W, VIEW_H));
         addKeyListener(this);
