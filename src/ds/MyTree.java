@@ -24,8 +24,17 @@ public class MyTree {
      * @return 插入后的子树根节点
      */
     private Node insert(Node node, SkillTree.Skill val) {
-        // TODO: 待实现
-        return null;
+        if (node == null) {
+            return new Node(val);
+        }
+        int cmp = val.compareTo(node.val);
+        if (cmp < 0) {
+            node.left = insert(node.left, val);
+        } else if (cmp > 0) {
+            node.right = insert(node.right, val);
+        }
+        // cmp == 0：同名技能已存在，不重复插入
+        return node;
     }
     /**
      * 获取二叉树根节点
@@ -49,7 +58,13 @@ public class MyTree {
      * @param result 技能节点列表
      */
     private void traverse(Node node, java.util.List<SkillTree.Skill> result) {
-        // TODO: 待实现
+        if (node == null) {
+            return;
+        }
+        // 先序：根 -> 左 -> 右
+        result.add(node.val);
+        traverse(node.left, result);
+        traverse(node.right, result);
     }
     /**
      * 获取二叉树深度
@@ -64,8 +79,10 @@ public class MyTree {
      * @return 以node为根的子树深度
      */
     private int getDepth(Node node) {
-        // TODO: 待实现
-        return 0;
+        if (node == null) {
+            return 0;
+        }
+        return Math.max(getDepth(node.left), getDepth(node.right)) + 1;
     }
     /**
      * 获取节点总数
@@ -80,8 +97,10 @@ public class MyTree {
      * @return 以node为根的子树节点数
      */
     private int getNodeCount(Node node) {
-        // TODO: 待实现
-        return 0;
+        if (node == null) {
+            return 0;
+        }
+        return getNodeCount(node.left) + getNodeCount(node.right) + 1;
     }
     /**
      * 获取叶子节点个数
@@ -96,7 +115,12 @@ public class MyTree {
      * @return 以node为根的子树叶子节点数
      */
     private int getLeafCount(Node node) {
-        // TODO: 待实现
-        return 0;
+        if (node == null) {
+            return 0;
+        }
+        if (node.left == null && node.right == null) {
+            return 1;
+        }
+        return getLeafCount(node.left) + getLeafCount(node.right);
     }
-} 
+}
