@@ -75,7 +75,11 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         for (GhostView gv : ghostViews) {
             gv.draw(g, Map.TILE_SIZE);
         }
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.PLAIN, 18));
+        g.drawString("剩余豆子: " + map.getDotCount(), Map.COLS * Map.TILE_SIZE + 30, 45);
         leaderboardView.draw(g, Map.COLS * Map.TILE_SIZE + 30, 80, score);
+        leaderboardView.drawHistory(g, Map.COLS * Map.TILE_SIZE + 34, 680);
         skillTreeView.draw(g, getWidth(), Map.COLS * Map.TILE_SIZE);
     }
 
@@ -235,4 +239,4 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     public void playEatSound() {
         // Implementation of playEatSound method
     }
-} 
+}

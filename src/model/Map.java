@@ -114,6 +114,9 @@ public class Map {
         return false;
     }
 
+    // 剩余豆子数
+    public int getDotCount() { return dotList.size(); }
+
     public int getRows() { return grid.length; }
     public int getCols() { return grid[0].length; }
 
@@ -141,4 +144,4 @@ public class Map {
     public MyGraph getGraph() {
         return graph;
     }
-} 
+}

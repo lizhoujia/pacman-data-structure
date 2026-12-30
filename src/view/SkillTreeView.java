@@ -21,7 +21,32 @@ public class SkillTreeView {
         g.setColor(Color.WHITE);
         g.drawString("技能树", startX + treeWidth/2 - 30, startY - 40);
         drawSkillTreeNodeSmart((Graphics2D)g, root, startX + treeWidth/2, startY, nodeSize, minGap);
-        // 你可以继续迁移技能列表和叶子节点的显示逻辑
+        drawSkillList(g, mapWidth + 34, 420);
+    }
+    // 在技能树下方显示先序遍历结果、节点数、深度和叶子节点
+    private void drawSkillList(Graphics g, int x, int y) {
+        MyTree tree = skillTree.getTree();
+        g.setColor(Color.CYAN);
+        g.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        g.drawString("所有技能（共" + tree.getNodeCount() + "个，树深" + tree.getDepth() + "层）：", x, y);
+        y += 24;
+        for (SkillTree.Skill skill : tree.traverse()) {
+            g.drawString(skill.name, x, y);
+            y += 20;
+        }
+        y += 14;
+        g.drawString("最强技能（叶子节点，共" + tree.getLeafCount() + "个）：", x, y);
+        drawLeafNames(g, tree.getRoot(), x, y + 24);
+    }
+    // 从左到右列出叶子节点，返回下一行的y坐标
+    private int drawLeafNames(Graphics g, MyTree.Node node, int x, int y) {
+        if (node == null) return y;
+        if (node.left == null && node.right == null) {
+            g.drawString(node.val.name, x, y);
+            return y + 20;
+        }
+        y = drawLeafNames(g, node.left, x, y);
+        return drawLeafNames(g, node.right, x, y);
     }
     private int getSubtreeWidth(MyTree.Node node, int nodeSize, int minGap) {
         if (node == null) return 0;
@@ -75,4 +100,4 @@ public class SkillTreeView {
             g.drawString("Lv " + skill.level + "/" + skill.maxLevel, x+size-38, y+size-8);
         }
     }
-} 
+}

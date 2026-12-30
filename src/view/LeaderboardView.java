@@ -22,4 +22,15 @@ public class LeaderboardView {
         g.setFont(new Font("Arial", Font.PLAIN, 18));
         g.drawString("当前名次: 第" + rank + "名/共" + (total + 1) + "人", x, y);
     }
-} 
+
+    // 显示排好序的历史得分，最多5条
+    public void drawHistory(Graphics g, int x, int y) {
+        int[] scores = leaderboard.getScores();
+        g.setColor(Color.CYAN);
+        g.setFont(new Font("微软雅黑", Font.PLAIN, 14));
+        g.drawString("历史得分排行（共" + scores.length + "局）：", x, y);
+        for (int i = 0; i < scores.length && i < 5; i++) {
+            g.drawString("第" + (i + 1) + "名  " + scores[i] + "分", x, y + 24 + i * 20);
+        }
+    }
+}
