@@ -9,7 +9,20 @@ public class MySearch {
      * @return 是否包含该值
      */
     public static boolean contains(int[] arr, int size, int val) {
-        // TODO: 待实现
+        int left = 0;
+        int right = size - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == val) {
+                return true;
+            }
+            if (arr[mid] > val) {
+                // 数组是降序的：中间值偏大，目标在右半边
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
         return false;
     }
-} 
+}
