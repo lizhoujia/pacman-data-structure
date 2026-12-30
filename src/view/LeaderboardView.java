@@ -15,8 +15,8 @@ public class LeaderboardView {
         this.leaderboard = leaderboard;
     }
 
-    /** pop：刚吃到豆子时从 1 降到 0，让数字跳一下。finished：本局分数是否已经进入排行榜。 */
-    public void drawScore(Graphics2D g, double x, double y, double w, int score, double pop, int left, int total, boolean finished) {
+    /** pop：刚吃到豆子时从 1 降到 0，让数字跳一下。lives：还剩几条命。finished：本局分数是否已经进入排行榜。 */
+    public void drawScore(Graphics2D g, double x, double y, double w, int score, double pop, int lives, int left, int total, boolean finished) {
         Theme.card(g, x, y, w, 146);
         Theme.text(g, "得分", x + 20, y + 32, Theme.font(Font.PLAIN, 15), Theme.TEXT_DIM, -1);
         AffineTransform old = g.getTransform();
@@ -31,9 +31,10 @@ public class LeaderboardView {
         double tail = Theme.text(g, " / " + players, x + w - 20, y + 76, Theme.font(Font.PLAIN, 18), Theme.TEXT_DIM, 1);
         Theme.text(g, "第 " + leaderboard.getRank(score) + " 名", x + w - 20 - tail, y + 76, Theme.font(Font.BOLD, 24), Theme.TEXT, 1);
 
-        Theme.text(g, "剩余豆子", x + 20, y + 112, Theme.font(Font.PLAIN, 14), Theme.TEXT_DIM, -1);
-        double end = Theme.text(g, " / " + total, x + w - 20, y + 112, Theme.font(Font.PLAIN, 14), Theme.TEXT_DIM, 1);
-        Theme.text(g, String.valueOf(left), x + w - 20 - end, y + 112, Theme.font(Font.BOLD, 16), Theme.TEXT, 1);
+        double end = Theme.text(g, "剩余豆子", x + 20, y + 112, Theme.font(Font.PLAIN, 14), Theme.TEXT_DIM, -1);
+        end += 10 + Theme.text(g, String.valueOf(left), x + 30 + end, y + 112, Theme.font(Font.BOLD, 16), Theme.TEXT, -1);
+        Theme.text(g, " / " + total, x + 20 + end, y + 112, Theme.font(Font.PLAIN, 14), Theme.TEXT_DIM, -1);
+        for (int i = 0; i < lives; i++) PacmanView.icon(g, x + w - 29 - i * 23, y + 106.5, 8.5);   // 剩余的命
         double bw = w - 40, k = total == 0 ? 0 : (total - left) / (double) total;
         g.setColor(new Color(0x0A0F26));
         g.fill(new RoundRectangle2D.Double(x + 20, y + 122, bw, 8, 8, 8));

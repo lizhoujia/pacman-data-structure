@@ -24,9 +24,10 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     private static final int VIEW_W = 1100, VIEW_H = 880;   // 设计尺寸，实际窗口按比例缩放
     private static final double STEP_MS = 150;              // 吃豆人走一格的时间
-    private static final double GHOST_MS = 300;             // 幽灵走一格的时间
+    private static final double GHOST_MS = 400;             // 幽灵走一格的时间
     private static final double QUEUE_MS = 280;             // 提前按下的转弯键保留多久
     private static final double DEATH_MS = 1150;
+    private static final int LIVES = 3;                     // 每局有几条命
 
     /** 等待开始、进行中、暂停、被抓住的动画、吃完的停顿、一局结束 */
     private enum State { READY, PLAYING, PAUSED, DYING, CLEARED, FINISHED }
@@ -55,6 +56,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private double uiTime = 0;          // 界面动画的时间，一直在走
     private double lastReal;
     private double stateSince = 0;      // 进入当前状态的界面时间
+    private double placedSince = 0;     // 棋子回到起点的界面时间，用来淡入
     private double nextStep, nextGhost, actionEnd;
     private boolean actionSoundPlayed;
 
@@ -62,7 +64,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
     private int queuedKey = 0;                                     // 刚按下、还没执行的方向
     private double queuedUntil = 0;
 
-    private int score, totalDots, lastRank, latestScore = -1;
+    private int lives, score, totalDots, lastRank, latestScore = -1;
     private boolean tied;
     private double lastBite = -1000;
     private final List<double[]> bites = new ArrayList<>();        // 还没碰到的豆子：{时刻, x, y}
@@ -110,25 +112,32 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
 
     private void newGame() {
         map = new Map();
-        pacman = new Pacman(1, 1);
         map.eatDot(1, 1);               // 起点上的豆子不算，避免压在吃豆人身下
         totalDots = map.getDotCount();
+        mapView = new MapView(map);
+        effects = new Effects();
+        bites.clear();
+        held.clear();
+        score = 0;
+        lives = LIVES;
+        won = false;
+        placePieces();
+    }
+
+    /** 吃豆人和幽灵回到起点，等玩家按键。豆子和得分不变；撤销记录清空，不能退回被抓之前。 */
+    private void placePieces() {
+        pacman = new Pacman(1, 1);
         ghosts = new ArrayList<>();
         ghosts.add(new Ghost(10, 10));  // 红色
         ghosts.add(new Ghost(10, 9));   // 粉色
         ghosts.add(new Ghost(11, 10));  // 蓝色
         ghosts.add(new Ghost(11, 9));   // 橙色
         undoStack = new UndoStack();
-        mapView = new MapView(map);
         pacmanView = new PacmanView(pacman);
         ghostViews = new ArrayList<>();
         for (int i = 0; i < ghosts.size(); i++) ghostViews.add(new GhostView(ghosts.get(i), i));
-        effects = new Effects();
-        bites.clear();
-        held.clear();
         queuedKey = 0;
-        score = 0;
-        won = false;
+        placedSince = uiTime;
         setState(State.READY);
     }
 
@@ -204,12 +213,11 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             mapView.leaveUntil(pacman.getRow(), pacman.getCol(), nextStep - 25);
             bites.add(new double[]{nextStep - 25, PacmanView.centerX(pacman.getCol()), PacmanView.centerY(pacman.getRow())});
         }
-        if (touching()) caught(nextStep);
-        else if (map.getDotCount() == 0) {
+        if (map.getDotCount() == 0) {                            // 最后一颗豆子和幽灵在同一格时，算通关
             actionEnd = nextStep + 500;
             actionSoundPlayed = false;
             setState(State.CLEARED);
-        }
+        } else if (touching()) caught(nextStep);
     }
 
     /** 嘴碰到豆子的那一刻才出现光点和声音。 */
@@ -290,11 +298,14 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         if (!actionSoundPlayed && (!dying || deathProgress() > 0)) {
             actionSoundPlayed = true;
             if (dying) {
+                lives--;
                 sound.caught();
                 effects.caught(pacmanView.x(time), pacmanView.y(time), time + 760);
             }
         }
-        if (time >= actionEnd) finish(!dying);
+        if (time < actionEnd) return;
+        if (dying && lives > 0) placePieces();
+        else finish(!dying);
     }
 
     private void finish(boolean cleared) {
@@ -443,7 +454,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
             return;
         }
         double scale = g.getTransform().getScaleX();
-        String key = scale + "|" + score + "|" + map.getDotCount() + "|" + leaderboard.size() + "|" + (state == State.FINISHED) + "|" + sound.isMuted();
+        String key = scale + "|" + score + "|" + map.getDotCount() + "|" + lives + "|" + leaderboard.size() + "|" + (state == State.FINISHED) + "|" + sound.isMuted();
         if (!key.equals(sideKey)) {
             sideKey = key;
             sideImage = new BufferedImage((int) Math.ceil(300 * scale), (int) Math.ceil(VIEW_H * scale), BufferedImage.TYPE_INT_RGB);
@@ -463,13 +474,17 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         Shape clip = g.getClip();
         g.clip(new Rectangle(0, 0, Map.COLS * Map.TILE_SIZE, Map.ROWS * Map.TILE_SIZE));
         double death = state == State.FINISHED && !won ? 1 : deathProgress();
-        double ghostOpacity = 1 - death * 5;              // 幽灵先淡出，再播放吃豆人消失的动画
+        double appear = Math.min(1, (uiTime - placedSince) / 320);
+        double ghostOpacity = death > 0 ? 1 - death * 5 : appear;   // 被抓后幽灵先淡出，再播放吃豆人消失的动画
         mapView.drawMaze(g);
         if (death == 0) pacmanView.drawShadow(g, time);
         for (GhostView view : ghostViews) view.drawShadow(g, time, ghostOpacity);
         mapView.drawDots(g, time);
         effects.draw(g, time);
+        Composite solid = g.getComposite();
+        if (death == 0) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) appear));
         pacmanView.draw(g, time, Math.max(0, (death - 0.18) / 0.82));
+        g.setComposite(solid);
         for (GhostView view : ghostViews) view.draw(g, time, ghostOpacity);
         drawOverlay(g);
         g.setClip(clip);
@@ -479,9 +494,9 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         double appear = (uiTime - stateSince) / 260;
         if (state == State.READY && firstRun) {
             overlay.draw(g, 1, "吃豆人", Theme.GOLD, null,
-                    new String[]{"吃完所有豆子就获胜，别被幽灵抓住", "方向键移动　Z 撤销　P 暂停　M 静音"}, "开始游戏", null, hover);
+                    new String[]{"吃完所有豆子就获胜，每局有 " + LIVES + " 条命", "方向键移动　Z 撤销　P 暂停　M 静音"}, "开始游戏", null, hover);
         } else if (state == State.READY) {
-            OverlayView.hint(g, "按方向键开始", uiTime);
+            OverlayView.hint(g, lives < LIVES ? "还剩 " + lives + " 条命，按方向键继续" : "按方向键开始", uiTime);
         } else if (state == State.PAUSED) {
             overlay.draw(g, appear, "已暂停", Theme.TEXT, null, new String[]{"按 P 继续，按 R 重新开始"}, "继续", "重新开始", hover);
         } else if (state == State.FINISHED) {
@@ -499,7 +514,7 @@ public class GamePanel extends JPanel implements ActionListener, KeyListener {
         Theme.text(g, "吃豆人", x + 44, 42, Theme.font(Font.BOLD, 23), Theme.TEXT, -1);
         Theme.text(g, "数据结构课程设计", x + w, 41, Theme.font(Font.PLAIN, 13), Theme.TEXT_DIM, 1);
         double pop = Math.max(0, 1 - (time - lastBite) / 180);
-        leaderboardView.drawScore(g, x, 60, w, score, pop, map.getDotCount(), totalDots, state == State.FINISHED);
+        leaderboardView.drawScore(g, x, 60, w, score, pop, lives, map.getDotCount(), totalDots, state == State.FINISHED);
         skillTreeView.draw(g, x, 218, w, 360);
         leaderboardView.drawRanking(g, x, 590, w, 218, latestScore, state == State.FINISHED ? "本局" : "上一局");
         drawKeys(g, x, 820, w);

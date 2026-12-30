@@ -75,12 +75,12 @@ public class OverlayView {
         double a = 0.72 + 0.28 * Math.sin(now / 320);
         Font f = Theme.font(Font.BOLD, 19);
         double w = f.getStringBounds(s, g.getFontRenderContext()).getWidth() + 48;
-        Shape box = new RoundRectangle2D.Double(400 - w / 2, 417, w, 46, 46, 46);
+        Shape box = new RoundRectangle2D.Double(400 - w / 2, 497, w, 46, 46, 46);
         g.setColor(new Color(10, 14, 36, 225));
         g.fill(box);
         g.setStroke(new BasicStroke(1.6f));
         g.setColor(Theme.alpha(Theme.GOLD, a));
         g.draw(box);
-        Theme.text(g, s, 400, 447, f, Theme.alpha(Theme.GOLD, a), 0);
+        Theme.text(g, s, 400, 527, f, Theme.alpha(Theme.GOLD, a), 0);
     }
 }
