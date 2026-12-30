@@ -23,7 +23,7 @@ public class LeaderboardView {
         g.translate(x + 20, y + 80);
         double s = 1 + 0.10 * pop;
         g.scale(s, s);
-        Theme.text(g, String.valueOf(score), 0, 0, Theme.font(Font.BOLD, 46), Theme.mix(Theme.GOLD, Color.WHITE, pop * 0.5), -1);
+        Theme.text(g, String.valueOf(score), 0, 0, Theme.font(Font.BOLD, score < 1000 ? 46 : 38), Theme.mix(Theme.GOLD, Color.WHITE, pop * 0.5), -1);
         g.setTransform(old);
 
         int players = leaderboard.size() + (finished ? 0 : 1);
