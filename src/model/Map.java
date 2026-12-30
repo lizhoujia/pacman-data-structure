@@ -1,6 +1,5 @@
 package model;
 
-import java.awt.*;
 import ds.MyLinkedList;
 import ds.MyGraph;
 import java.util.List;
@@ -76,29 +75,8 @@ public class Map {
         }
     }
 
-    // 绘制墙和豆子（豆子用链表遍历）
-    public void draw(Graphics g) {
-        for (int row = 0; row < grid.length; row++) {
-            for (int col = 0; col < grid[row].length; col++) {
-                int x = col * TILE_SIZE;
-                int y = row * TILE_SIZE;
-                if (grid[row][col] == 1) {
-                    g.setColor(Color.BLUE);
-                    g.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-                }
-            }
-        }
-        // 画豆子（链表）
-        MyLinkedList.Node cur = dotList.getHead();
-        while (cur != null) {
-            Dot dot = (Dot) cur.value;
-            int x = dot.col * TILE_SIZE;
-            int y = dot.row * TILE_SIZE;
-            g.setColor(Color.WHITE);
-            g.fillOval(x + TILE_SIZE/3, y + TILE_SIZE/3, TILE_SIZE/3, TILE_SIZE/3);
-            cur = cur.next;
-        }
-    }
+    // 保存豆子的链表，绘制时从头节点开始遍历
+    public MyLinkedList getDotList() { return dotList; }
 
     // Pacman吃豆子时，链表删除节点
     public boolean eatDot(int row, int col) {

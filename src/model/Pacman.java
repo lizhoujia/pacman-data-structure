@@ -19,15 +19,15 @@ public class Pacman {
         }
     }
 
+    /**
+     * 朝按键方向走一格。前面是墙时只转向，不移动。
+     * @return 是否吃到豆子
+     */
     public boolean move(model.Map map) {
-        int newRow = row + nextDirRow;
-        int newCol = col + nextDirCol;
-        if (!map.isWall(newRow, newCol)) {
-            dirRow = nextDirRow;
-            dirCol = nextDirCol;
-        }
-        newRow = row + dirRow;
-        newCol = col + dirCol;
+        dirRow = nextDirRow;
+        dirCol = nextDirCol;
+        int newRow = row + dirRow;
+        int newCol = col + dirCol;
         if (!map.isWall(newRow, newCol)) {
             row = newRow;
             col = newCol;
@@ -38,6 +38,8 @@ public class Pacman {
 
     public int getRow() { return row; }
     public int getCol() { return col; }
+    public int getDirRow() { return dirRow; }
+    public int getDirCol() { return dirCol; }
     public void setPosition(int row, int col) { this.row = row; this.col = col; }
     public int[] getFront(int n, model.Map map) {
         int r = row, c = col;
@@ -50,4 +52,4 @@ public class Pacman {
         }
         return new int[]{r, c};
     }
-} 
+}

@@ -4,7 +4,7 @@
 
 ## 运行
 
-需要 Java 8 或以上版本。以下命令都在项目根目录执行，否则找不到图片和音乐。
+需要 Java 8 或以上版本。以下命令都在项目根目录执行，否则找不到背景音乐。
 
 ```bash
 mkdir -p bin && javac -encoding UTF-8 -d bin $(find src test -name '*.java')
@@ -20,9 +20,19 @@ java -cp bin app.Game
 
 ```bash
 java -cp bin ds.DsTest
+java -cp bin model.RuleTest
 ```
 
-操作：方向键移动，按 Z 撤销上一步，被幽灵碰到则游戏结束。
+## 操作
+
+| 按键 | 作用 |
+|---|---|
+| 方向键或 W A S D | 移动，按住可以连续走 |
+| Z | 撤销上一步 |
+| P 或空格 | 暂停、继续 |
+| M | 静音 |
+
+吃完所有豆子获胜，被幽灵碰到则本局结束，得分进入排行榜。
 
 ## 数据结构与功能
 
