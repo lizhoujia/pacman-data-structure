@@ -12,22 +12,27 @@ public class MyStack {
      * @param is 入栈的元素
      */
     public void push(int[] is) {
-        // TODO: 待实现
+        Node node = new Node(is);
+        node.next = top;
+        top = node;
     }
     /**
      * 出栈，移除并返回栈顶元素
      * @return 栈顶元素，若栈为空返回null
      */
     public int[] pop() {
-        // TODO: 待实现
-        return null;
+        if (top == null) {
+            return null;
+        }
+        int[] value = top.value;
+        top = top.next;
+        return value;
     }
     /**
      * 判断栈是否为空
      * @return 若栈为空返回true，否则返回false
      */
     public boolean isEmpty() { 
-        // TODO: 待实现
-        return false;
+        return top == null;
     }
-} 
+}
